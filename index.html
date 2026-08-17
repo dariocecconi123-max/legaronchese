@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Clubhouse - Lega Ronchese</title>
+    <meta name="description" content="Piattaforma gestionale ufficiale della Lega Ronchese - Fantacalcio d'élite">
+    <meta name="theme-color" content="#024494">
+
+    <!-- PWA -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Lega Ronchese">
+    <link rel="apple-touch-icon" href="./loghi/logo-lega-ronchese-app.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="./loghi/logo-lega-ronchese-app.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./loghi/logo-lega-ronchese-app.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="./loghi/logo-lega-ronchese-app.png">
+    <link rel="icon" type="image/png" href="./loghi/logo-lega-ronchese-app.png">
+
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['DM Sans', 'sans-serif'],
+                        heading: ['Montserrat', 'serif'],
+                    },
+                    colors: {
+                        crema: '#f0f4f8',
+                        petrolio: '#024494',
+                        verde: '#00854a',
+                        oro: '#c9a94e',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Librerie -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- CSS dell'app -->
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body class="bg-crema dark:bg-gray-900 min-h-screen font-sans text-gray-800 dark:text-gray-200 flex flex-col">
+
+    <a href="#main-content" class="skip-link">Vai al contenuto principale</a>
+
+    <!-- ===================== LOGIN SCREEN ===================== -->
+    <div id="login-screen" class="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <div class="login-glow absolute -top-20 -left-20 w-72 h-72 bg-oro/20 rounded-full blur-3xl"></div>
+            <div class="login-glow absolute -bottom-20 -right-20 w-96 h-96 bg-verde/15 rounded-full blur-3xl" style="animation-delay: 2s;"></div>
+            <div class="login-glow absolute top-1/3 right-1/4 w-48 h-48 bg-white/5 rounded-full blur-2xl" style="animation-delay: 1s;"></div>
+        </div>
+        <div class="text-center mb-8 float-in relative z-10">
+            <div class="relative inline-block">
+                <img src="./loghi/Logo lega ronchese verticale.png" id="login-logo" alt="Logo Lega Ronchese" class="h-64 md:h-80 w-auto mx-auto">
+            </div>
+        </div>
+        <div class="float-in-delay bg-white/10 backdrop-blur-xl p-8 md:p-10 rounded-3xl shadow-2xl border border-white/20 text-center max-w-sm w-full relative z-10">
+            <div class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-lock text-oro text-xl"></i>
+            </div>
+            <p class="text-white/70 text-sm mb-6">Area riservata ai presidenti della lega.</p>
+            <button onclick="enterApp()" class="w-full bg-oro hover:bg-oro/90 text-petrolio font-bold py-4 rounded-xl transition shadow-lg hover:shadow-xl hover:-translate-y-0.5 transform duration-200 text-base press-scale">
+                <i class="fa-solid fa-right-to-bracket mr-2"></i> Accedi alla Clubhouse
+            </button>
+        </div>
+        <p class="text-white/30 text-xs mt-10 relative z-10">Piattaforma gestionale privata</p>
+    </div>
+
+    <!-- ===================== APP CONTENT ===================== -->
+    <div id="app-content" style="display: none;" class="flex-grow flex flex-col">
+
+        <!-- NAVBAR -->
+        <nav class="bg-petrolio dark:bg-gray-950 text-white shadow-lg border-b-2 border-oro/40 transition-colors sticky top-0 z-50">
+            <div class="max-w-6xl mx-auto px-3 md:px-4 py-2.5 md:py-3 flex justify-between items-center">
+                <div class="flex items-center">
+                    <button onclick="goToSectionId('dashboard')" class="focus:outline-none cursor-pointer flex items-center" aria-label="Torna alla Home">
+                        <img src="./loghi/Logo lega ronchese orizzontale sfondo bianco.png" id="nav-logo" alt="Logo" class="h-10 md:h-12 w-auto object-contain transform scale-125 md:scale-150 origin-left transition-transform hover:scale-[1.35] md:hover:scale-[1.60] active:scale-110 md:active:scale-125">
+                    </button>
+                </div>
+                <div class="flex items-center gap-1.5 md:gap-3">
+                    <div class="flex items-center bg-white/10 backdrop-blur rounded-lg px-2 md:px-2.5 py-1.5 border border-white/10">
+                        <i class="fa-solid fa-calendar-days text-oro mr-1.5 md:mr-2 text-xs"></i>
+                        <select id="season-selector" onchange="loadData()" class="bg-transparent text-white font-semibold text-xs md:text-sm outline-none cursor-pointer">
+                            <option value="2026-27" class="bg-petrolio text-white dark:bg-gray-900">2026/27</option>
+                            <option value="2025-26" selected class="bg-petrolio text-white dark:bg-gray-900">2025/26</option>
+                            <option value="2024-25" class="bg-petrolio text-white dark:bg-gray-900">2024/25</option>
+                            <option value="2023-24" class="bg-petrolio text-white dark:bg-gray-900">2023/24</option>
+                        </select>
+                    </div>
+                    <button onclick="toggleDarkMode()" class="text-white/60 hover:text-oro text-base md:text-lg transition-all hover:scale-110 p-1.5 press-scale" aria-label="Toggle Dark Mode">
+                        <i id="theme-icon" class="fa-solid fa-moon"></i>
+                    </button>
+                    <a href="https://chat.whatsapp.com/G3Vzema1lQvKFzpddQwKyE" target="_blank" class="bg-green-500/90 hover:bg-green-500 text-white px-2.5 md:px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold shadow transition flex items-center gap-1.5 press-scale">
+                        <i class="fa-brands fa-whatsapp text-sm md:text-base"></i> <span class="hidden sm:inline">Gruppo</span>
+                    </a>
+                    <button onclick="logoutApp()" class="text-white/40 hover:text-white text-xs transition p-1.5 press-scale" aria-label="Esci">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- DESKTOP TAB BAR -->
+        <div class="desktop-tab-bar bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-[56px] md:top-[60px] z-40">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="flex items-center justify-between w-full py-1.5 overflow-x-auto tab-scroll">
+                    <div class="flex items-center gap-1">
+                        <button type="button" data-section-id="dashboard" onclick="showSection('dashboard', this)" title="Clubhouse" aria-label="Clubhouse" class="tab-btn active-tab px-4 py-3 text-oro font-semibold transition text-sm flex-shrink-0"><i class="fa-solid fa-house text-base"></i></button>
+                        <button type="button" data-section-id="notizie" onclick="showSection('notizie', this)" title="Notizie" aria-label="Notizie" class="tab-btn px-4 py-3 text-gray-500 dark:text-gray-400 font-semibold hover:text-petrolio dark:hover:text-white transition text-sm flex-shrink-0"><i class="fa-solid fa-newspaper text-base"></i></button>
+                        <button type="button" data-section-id="stats" onclick="showSection('stats', this)" title="Statistiche" aria-label="Statistiche" class="tab-btn px-4 py-3 text-gray-500 dark:text-gray-400 font-semibold hover:text-petrolio dark:hover:text-white transition text-sm flex-shrink-0"><i class="fa-solid fa-chart-bar text-base"></i></button>
+                    </div>
+                    <div class="flex items-center gap-1 pl-4 ml-2 border-l border-gray-200 dark:border-gray-700">
+                        <span class="hidden lg:inline text-[10px] font-bold uppercase tracking-widest text-oro/90 dark:text-oro/70 mr-1 flex-shrink-0">Campionato</span>
+                        <button type="button" data-section-id="classifica" onclick="showSection('classifica', this)" title="Classifica" aria-label="Classifica" class="tab-btn px-4 py-3 text-gray-500 dark:text-gray-400 font-semibold hover:text-petrolio dark:hover:text-white transition text-sm flex-shrink-0"><i class="fa-solid fa-list-ol text-base"></i></button>
+                        <button type="button" data-section-id="calendario" onclick="showSection('calendario', this)" title="Calendario" aria-label="Calendario" class="tab-btn px-4 py-3 text-gray-500 dark:text-gray-400 font-semibold hover:text-petrolio dark:hover:text-white transition text-sm flex-shrink-0"><i class="fa-solid fa-calendar text-base"></i></button>
+                    </div>
+                    <div class="flex items-center gap-1 pl-4 ml-2 border-l border-gray-200 dark:border-gray-700">
+                        <span class="hidden lg:inline text-[10px] font-bold uppercase tracking-widest text-oro/90 dark:text-oro/70 mr-1 flex-shrink-0">Coppa</span>
+                        <button type="button" data-section-id="classifica-coppa" onclick="showSection('classifica-coppa', this)" title="Classifica Coppa" aria-label="Classifica Coppa" class="tab-btn px-4 py-3 text-gray-500 dark:text-gray-400 font-semibold hover:text-petrolio dark:hover:text-white transition text-sm flex-shrink-0"><i class="fa-solid fa-medal text-base"></i></button>
+                        <button type="button" data-section-id="calendario-coppa" onclick="showSection('calendario-coppa', this)" title="Calendario Coppa" aria-label="Calendario Coppa" class="tab-btn px-4 py-3 text-gray-500 dark:text-gray-400 font-semibold hover:text-petrolio dark:hover:text-white transition text-sm flex-shrink-0"><i class="fa-solid fa-calendar-week text-base"></i></button>
+                    </div>
+                    <div class="flex items-center gap-1 pl-4 ml-2 border-l border-gray-200 dark:border-gray-700">
+                        <span class="hidden lg:inline text-[10px] font-bold uppercase tracking-widest text-oro/90 dark:text-oro/70 mr-1 flex-shrink-0">Info lega</span>
+                        <button type="button" data-section-id="rose" onclick="showSection('rose', this)" title="Rose" aria-label="Rose" class="tab-btn px-4 py-3 text-gray-500 dark:text-gray-400 font-semibold hover:text-petrolio dark:hover:text-white transition text-sm flex-shrink-0"><i class="fa-solid fa-shirt text-base"></i></button>
+                        <button type="button" data-section-id="presidenti" onclick="showSection('presidenti', this)" title="Presidenti" aria-label="Presidenti" class="tab-btn px-4 py-3 text-gray-500 dark:text-gray-400 font-semibold hover:text-petrolio dark:hover:text-white transition text-sm flex-shrink-0"><i class="fa-solid fa-user-tie text-base"></i></button>
+                        <button type="button" data-section-id="albo" onclick="showSection('albo', this)" title="Albo d'Oro" aria-label="Albo d'Oro" class="tab-btn px-4 py-3 text-gray-500 dark:text-gray-400 font-semibold hover:text-petrolio dark:hover:text-white transition text-sm flex-shrink-0"><i class="fa-solid fa-trophy text-base"></i></button>
+                        <button type="button" data-section-id="regolamento" onclick="showSection('regolamento', this)" title="Regolamento" aria-label="Regolamento" class="tab-btn px-4 py-3 text-gray-500 dark:text-gray-400 font-semibold hover:text-petrolio dark:hover:text-white transition text-sm flex-shrink-0"><i class="fa-solid fa-book text-base"></i></button>
+                        <button type="button" data-section-id="storia" onclick="showSection('storia', this)" title="La nostra storia" aria-label="La nostra storia" class="tab-btn px-4 py-3 text-gray-500 dark:text-gray-400 font-semibold hover:text-petrolio dark:hover:text-white transition text-sm flex-shrink-0"><i class="fa-solid fa-scroll text-base"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MOBILE BOTTOM NAV -->
+        <div class="mobile-bottom-nav" id="mobile-bottom-nav">
+            <div class="mobile-bottom-nav-grid">
+                <button type="button" onclick="mobileNav('dashboard', this)" class="mobile-nav-btn active-mobile-nav" data-section="dashboard">
+                    <i class="fa-solid fa-house"></i><span>Home</span>
+                </button>
+                <button type="button" onclick="mobileNav('classifica', this)" class="mobile-nav-btn" data-section="classifica">
+                    <i class="fa-solid fa-list-ol"></i><span>Classifica</span>
+                </button>
+                <button type="button" onclick="mobileNav('calendario', this)" class="mobile-nav-btn" data-section="calendario">
+                    <i class="fa-solid fa-calendar"></i><span>Calendario</span>
+                </button>
+                <button type="button" onclick="mobileNav('rose', this)" class="mobile-nav-btn" data-section="rose">
+                    <i class="fa-solid fa-shirt"></i><span>Rose</span>
+                </button>
+                <button type="button" onclick="openMoreSheet()" class="mobile-nav-btn" id="more-nav-btn">
+                    <i class="fa-solid fa-ellipsis"></i><span>Altro</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- MOBILE MORE SHEET -->
+        <div class="more-sheet-overlay" id="more-sheet-overlay" onclick="closeMoreSheet()"></div>
+        <div class="more-sheet" id="more-sheet">
+            <div class="more-sheet-handle"></div>
+            <div class="space-y-1">
+                <button type="button" onclick="mobileNavFromSheet('notizie')" class="more-sheet-btn w-full text-left"><i class="fa-solid fa-newspaper"></i><span>Notizie</span></button>
+                <button type="button" onclick="mobileNavFromSheet('classifica-coppa')" class="more-sheet-btn w-full text-left"><i class="fa-solid fa-list-ul"></i><span>Classifica Coppa</span></button>
+                <button type="button" onclick="mobileNavFromSheet('calendario-coppa')" class="more-sheet-btn w-full text-left"><i class="fa-solid fa-calendar-week"></i><span>Calendario Coppa</span></button>
+                <button type="button" onclick="mobileNavFromSheet('presidenti')" class="more-sheet-btn w-full text-left"><i class="fa-solid fa-user-tie"></i><span>Presidenti</span></button>
+                <button type="button" onclick="mobileNavFromSheet('albo')" class="more-sheet-btn w-full text-left"><i class="fa-solid fa-trophy"></i><span>Albo d'Oro</span></button>
+                <button type="button" onclick="mobileNavFromSheet('stats')" class="more-sheet-btn w-full text-left"><i class="fa-solid fa-chart-bar"></i><span>Statistiche</span></button>
+                <button type="button" onclick="mobileNavFromSheet('regolamento')" class="more-sheet-btn w-full text-left"><i class="fa-solid fa-book"></i><span>Regolamento</span></button>
+                <button type="button" onclick="mobileNavFromSheet('storia')" class="more-sheet-btn w-full text-left"><i class="fa-solid fa-scroll"></i><span>La nostra storia</span></button>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <main id="main-content" class="max-w-6xl mx-auto px-3 md:px-4 py-6 md:py-8 flex-grow w-full">
+
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="space-y-6 fade-in">
+                <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-2 md:mb-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl section-title font-heading font-bold text-petrolio dark:text-white">Clubhouse</h2>
+                        <p class="text-gray-400 text-xs md:text-sm mt-1">Panoramica rapida della stagione selezionata</p>
+                    </div>
+                    <p id="dashboard-season-label" class="text-xs font-semibold text-oro uppercase tracking-widest"></p>
+                </div>
+
+                <div id="dashboard-container" class="grid gap-4 md:gap-5 md:grid-cols-2">
+                    <div class="md:col-span-2 grid gap-3 md:grid-cols-2">
+                        <div class="skeleton h-28 w-full rounded-xl"></div>
+                        <div class="skeleton h-28 w-full rounded-xl"></div>
+                    </div>
+                    <div class="md:col-span-2 skeleton h-48 w-full rounded-xl"></div>
+                </div>
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mt-2">
+                    <a href="https://www.fantacalcio.it/voti-fantacalcio-serie-a" target="_blank" rel="noopener noreferrer" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4 flex items-center gap-3 hover:border-oro/40 hover:shadow-md transition press-scale">
+                        <span class="w-10 h-10 rounded-lg bg-petrolio/10 text-petrolio flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-square-poll-vertical"></i></span>
+                        <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">Voti live</span>
+                    </a>
+                    <a href="https://www.fantacalcio.it/probabili-formazioni-serie-a" target="_blank" rel="noopener noreferrer" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4 flex items-center gap-3 hover:border-oro/40 hover:shadow-md transition press-scale">
+                        <span class="w-10 h-10 rounded-lg bg-verde/15 text-verde flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-clipboard-list"></i></span>
+                        <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">Probabili formazioni</span>
+                    </a>
+                    <a href="https://www.fantacalcio.it/statistiche-serie-a" target="_blank" rel="noopener noreferrer" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4 flex items-center gap-3 hover:border-oro/40 hover:shadow-md transition press-scale">
+                        <span class="w-10 h-10 rounded-lg bg-oro/15 text-petrolio flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-chart-line"></i></span>
+                        <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">Statistiche Serie A</span>
+                    </a>
+                    <button type="button" onclick="goToSectionId('regolamento')" class="text-left bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4 flex items-center gap-3 hover:border-oro/40 hover:shadow-md transition press-scale">
+                        <span class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 text-petrolio dark:text-oro flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-book"></i></span>
+                        <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">Regolamento (in app)</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- NOTIZIE -->
+            <section id="notizie" class="section-hidden space-y-6 fade-in">
+                <div class="flex items-center justify-between mb-4 md:mb-6">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl section-title font-heading font-bold text-petrolio dark:text-white">Comunicazioni Ufficiali</h2>
+                        <p class="text-gray-400 text-xs md:text-sm mt-1">Le ultime novità dalla lega</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs md:text-sm text-gray-400">
+                        <i class="fa-solid fa-bell text-oro"></i>
+                        <span id="notizie-count" aria-live="polite">0 comunicazioni</span>
+                    </div>
+                </div>
+                <div id="notizie-container" class="grid gap-4 md:gap-5 grid-cols-1 max-h-[70vh] overflow-y-auto pr-1"></div>
+            </section>
+
+            <!-- CLASSIFICA CAMPIONATO -->
+            <section id="classifica" class="section-hidden fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-4 md:mb-6">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl section-title font-heading font-bold text-petrolio dark:text-white">Classifica Campionato</h2>
+                        <p class="text-gray-400 text-xs md:text-sm mt-1">Posizioni aggiornate in tempo reale</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2 sm:items-center w-full sm:w-auto" id="classifica-toolbar">
+                        <button type="button" id="btn-export-classifica" onclick="exportClassificaCsv()" class="hidden shrink-0 bg-oro hover:bg-oro/90 text-petrolio text-xs font-bold px-3 py-2 rounded-lg shadow transition press-scale whitespace-nowrap">
+                            <i class="fa-solid fa-file-csv mr-1"></i> Esporta CSV
+                        </button>
+                        <div class="search-wrap w-full sm:w-auto sm:min-w-[220px]" id="classifica-search-wrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" id="classifica-filter" class="league-search-input" placeholder="Cerca squadra…" autocomplete="off" aria-label="Filtra classifica" oninput="filterClassificaRows(this.value)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB SWITCH -->
+                <div class="flex gap-1 mb-4 bg-gray-100 dark:bg-gray-800 rounded-xl p-1 w-fit">
+                    <button type="button" id="classifica-tab-attuale"
+                        onclick="switchClassificaTab('attuale')"
+                        class="active-classifica-tab px-4 py-2 text-xs font-bold rounded-lg transition">
+                        <i class="fa-solid fa-list-ol mr-1.5"></i>Classifica Attuale
+                    </button>
+                    <button type="button" id="classifica-tab-storico"
+                        onclick="switchClassificaTab('storico')"
+                        class="px-4 py-2 text-xs font-bold rounded-lg text-gray-500 dark:text-gray-400 hover:text-petrolio dark:hover:text-white transition">
+                        <i class="fa-solid fa-clock-rotate-left mr-1.5"></i>Storico per Giornata
+                    </button>
+                </div>
+
+                <!-- PANNELLO CLASSIFICA ATTUALE -->
+                <div id="classifica-panel-attuale">
+                    <div id="classifica-stats" class="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3"></div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-100 dark:border-gray-700" id="classifica-table-wrap">
+                        <table class="w-full text-left border-collapse mobile-compact">
+                            <thead>
+                                <tr class="bg-petrolio dark:bg-gray-900 text-white text-xs md:text-sm">
+                                    <th class="p-2.5 md:p-3 border-b dark:border-gray-700 rounded-tl-xl">#</th>
+                                    <th class="p-2.5 md:p-3 border-b dark:border-gray-700">Squadra</th>
+                                    <th class="p-2.5 md:p-3 border-b dark:border-gray-700 text-center hidden md:table-cell">Forma</th>
+                                    <th class="p-2.5 md:p-3 border-b dark:border-gray-700 text-center opacity-60">G</th>
+                                    <th class="p-2.5 md:p-3 border-b dark:border-gray-700 text-center">V</th>
+                                    <th class="p-2.5 md:p-3 border-b dark:border-gray-700 text-center">N</th>
+                                    <th class="p-2.5 md:p-3 border-b dark:border-gray-700 text-center">P</th>
+                                    <th class="p-2.5 md:p-3 border-b dark:border-gray-700 text-center opacity-60">GF</th>
+                                    <th class="p-2.5 md:p-3 border-b dark:border-gray-700 text-center opacity-60">GS</th>
+                                    <th class="p-2.5 md:p-3 border-b dark:border-gray-700 text-center text-green-300">Pt</th>
+                                    <th class="p-2.5 md:p-3 border-b dark:border-gray-700 text-center text-oro rounded-tr-xl">FPt</th>
+                                </tr>
+                            </thead>
+                            <tbody id="classifica-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PANNELLO STORICO -->
+                <div id="classifica-panel-storico" class="hidden">
+                    <div id="storico-container"></div>
+                </div>
+            </section>
+
+            <!-- CALENDARIO CAMPIONATO -->
+            <section id="calendario" class="section-hidden fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-4 md:mb-6">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl section-title font-heading font-bold text-petrolio dark:text-white">Calendario Campionato</h2>
+                        <p class="text-gray-400 text-xs md:text-sm mt-1">Risultati e prossime giornate · <span class="text-oro/90 font-medium">tocca una partita per lo storico scontri diretti</span></p>
+                    </div>
+                </div>
+                <div id="calendario-container" class="grid gap-4 md:gap-5 md:grid-cols-2 items-start"></div>
+            </section>
+
+            <!-- CLASSIFICA COPPA -->
+            <section id="classifica-coppa" class="section-hidden fade-in">
+                <div class="flex items-center justify-between mb-4 md:mb-6">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl section-title font-heading font-bold text-petrolio dark:text-white">Classifica Coppa di Lega</h2>
+                        <p class="text-gray-400 text-xs md:text-sm mt-1">Gironi e fase finale</p>
+                    </div>
+                </div>
+                <div id="classifica-coppa-container"></div>
+            </section>
+
+            <!-- CALENDARIO COPPA -->
+            <section id="calendario-coppa" class="section-hidden fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-4 md:mb-6">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl section-title font-heading font-bold text-petrolio dark:text-white">Calendario Coppa di Lega</h2>
+                        <p class="text-gray-400 text-xs md:text-sm mt-1">Incontri della coppa · <span class="text-oro/90 font-medium">tocca una partita per lo storico scontri diretti</span></p>
+                    </div>
+                </div>
+                <div id="calendario-coppa-container" class="grid gap-4 md:gap-5 md:grid-cols-2 items-start"></div>
+            </section>
+
+            <!-- ROSE -->
+            <section id="rose" class="section-hidden fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-4 md:mb-6">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl section-title font-heading font-bold text-petrolio dark:text-white">Le Rose Ufficiali</h2>
+                        <p class="text-gray-400 text-xs md:text-sm mt-1">Tutti i giocatori squadra per squadra</p>
+                    </div>
+                    <div class="search-wrap w-full sm:w-auto sm:min-w-[260px]">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" id="rose-filter" class="league-search-input" placeholder="Cerca squadra o giocatore…" autocomplete="off" aria-label="Filtra rose" oninput="filterRoseCards(this.value)">
+                    </div>
+                </div>
+                <div id="rose-container" class="grid gap-4 md:gap-5 md:grid-cols-2 lg:grid-cols-3"></div>
+            </section>
+
+            <!-- PRESIDENTI -->
+            <section id="presidenti" class="section-hidden fade-in">
+                <div class="flex items-center justify-between mb-4 md:mb-6">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl section-title font-heading font-bold text-petrolio dark:text-white">I Protagonisti della Lega</h2>
+                        <p class="text-gray-400 text-xs md:text-sm mt-1">I presidenti nella storia della Lega Ronchese</p>
+                    </div>
+                </div>
+                <div id="presidenti-container" class="grid gap-4 md:gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+            </section>
+
+            <!-- ALBO D'ORO -->
+            <section id="albo" class="section-hidden fade-in">
+                <div class="flex items-center justify-between mb-4 md:mb-6">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl section-title font-heading font-bold text-petrolio dark:text-white">Albo d'Oro</h2>
+                        <p class="text-gray-400 text-xs md:text-sm mt-1">La storia dei campioni</p>
+                    </div>
+                </div>
+                <div id="albo-container" class="grid gap-4 md:gap-6 md:grid-cols-2"></div>
+            </section>
+
+            <!-- STATISTICHE GIOCATORI -->
+            <section id="stats" class="section-hidden fade-in">
+                <div class="flex items-center justify-between mb-4 md:mb-6">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl section-title font-heading font-bold text-petrolio dark:text-white">Statistiche Giocatori</h2>
+                        <p class="text-gray-400 text-xs md:text-sm mt-1">Marcatori, migliori in campo e classifiche individuali</p>
+                    </div>
+                </div>
+                <div id="stats-container" class="space-y-4"></div>
+            </section>
+
+            <!-- REGOLAMENTO -->
+            <section id="regolamento" class="section-hidden fade-in">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-100 dark:border-gray-700 overflow-hidden">
+                    <div class="flex justify-between items-center p-4 md:p-5 border-b border-gray-100 dark:border-gray-700">
+                        <div>
+                            <h2 class="text-xl md:text-2xl section-title font-heading font-bold text-petrolio dark:text-white">Regolamento Ufficiale</h2>
+                            <p class="text-gray-400 text-xs md:text-sm mt-1">Le regole della Lega Ronchese</p>
+                        </div>
+                        <a href="./Regolamento Ufficiale Fantacalcio.pdf" download class="bg-oro hover:bg-oro/90 text-petrolio px-3 md:px-4 py-2 rounded-lg shadow transition text-xs md:text-sm font-bold flex items-center gap-2 hover:-translate-y-0.5 transform duration-200 press-scale">
+                            <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Scarica PDF</span>
+                        </a>
+                    </div>
+                    <div class="w-full h-[500px] md:h-[800px]">
+                        <iframe src="./Regolamento Ufficiale Fantacalcio.pdf" class="w-full h-full" title="Regolamento"></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STORIA -->
+            <section id="storia" class="section-hidden fade-in">
+                <div class="mb-4 md:mb-6">
+                    <h2 class="text-2xl md:text-3xl section-title font-heading font-bold text-petrolio dark:text-white">La nostra storia</h2>
+                    <p class="text-gray-400 text-xs md:text-sm mt-1">Dal campetto di Ronco Scrivia alla Lega Ronchese</p>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-100 dark:border-gray-700 p-6 md:p-10">
+                    <div class="flex items-center gap-2 mb-5 md:mb-6">
+                        <span class="h-px w-8 bg-oro"></span>
+                        <span class="text-oro text-[11px] md:text-xs font-bold uppercase tracking-[0.2em]">Dal 2023 &middot; Ronco Scrivia</span>
+                    </div>
+
+                    <div class="text-sm md:text-base text-gray-600 dark:text-gray-300 leading-relaxed space-y-4">
+                       <p>
+    Cambiano i moduli e cambiano i campioni, ma a Ronco Scrivia certe cose non cambiano mai: l'amicizia, lo sfottò pronto e la voglia di vincere a ogni costo.
+</p>
+<p>
+    La Lega Ronchese nasce ufficialmente nel 2023 da un’intuizione di <span class="font-semibold text-petrolio dark:text-oro">Alfredo</span> — dopo gli "esperimenti" degli anni prima con l'Eurolega —, ma la verità è che questo gruppo si allena a litigare per il calcio da più di dieci anni, fin da quando ci trovavamo da ragazzini a tirare due calci al campetto del paese.
+</p>
+<p>
+    Non ci sono faide storiche, ma in campo vige la legge del taglione: zero pietà per novizi o senatori. <span class="font-semibold text-petrolio dark:text-oro">Crite</span> ha scritto il suo nome per primo nell'albo d'oro vincendo la stagione 23/24, ma da allora le cose si sono fatte ancora più serie con l'introduzione della Coppa e di nuove dinamiche.
+</p>
+<p>
+    Dalla stagione 2026/27 entra in palio la novità più importante: il <span class="font-semibold text-petrolio dark:text-oro">Trofeo Itinerante</span>. Niente spese inutili, solo pura gloria: chi vince il campionato riceve il trofeo direttamente dalle mani del campione uscente e lo custodisce per un anno intero, fino alla stagione successiva dove toccherà cederlo... o difenderlo con i denti.
+</p>
+<p>
+    L'obiettivo resta quello di allargarci fino a quota 10 fanta-allenatori, con la porta sempre aperta per chi ha voglia di mettersi in gioco e condividere questa passione con noi.
+</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-petrolio dark:bg-gray-950 text-white mt-8 md:mt-12 border-t-2 border-oro/30 transition-colors">
+            <div class="max-w-6xl mx-auto px-4 py-8 md:py-10 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                <div class="flex flex-col items-center md:items-start">
+                    <div class="flex items-center mb-4">
+                        <img src="./loghi/Logo lega ronchese compatto.png" id="footer-logo" alt="Logo" class="h-20 w-auto object-contain">
+                    </div>
+                    <p class="text-white/50 text-xs md:text-sm mt-2 text-center md:text-left leading-relaxed">La competizione fantacalcistica d'élite.<br>Serietà, fair play e zero compromessi.</p>
+                </div>
+                <div class="text-center md:text-left">
+                    <h4 class="font-bold text-oro/80 mb-3 md:mb-4 text-xs md:text-sm tracking-widest uppercase">Risorse Utili</h4>
+                    <ul class="space-y-2.5 md:space-y-3 text-xs md:text-sm text-white/60">
+                        <li><a href="https://www.fantacalcio.it/voti-fantacalcio-serie-a" target="_blank" class="hover:text-white transition flex items-center justify-center md:justify-start gap-2"><i class="fa-solid fa-square-poll-vertical w-4 text-oro/60"></i> Voti Live</a></li>
+                        <li><a href="https://www.fantacalcio.it/probabili-formazioni-serie-a" target="_blank" class="hover:text-white transition flex items-center justify-center md:justify-start gap-2"><i class="fa-solid fa-clipboard-list w-4 text-oro/60"></i> Probabili Formazioni</a></li>
+                        <li><a href="https://www.fantacalcio.it/statistiche-serie-a" target="_blank" class="hover:text-white transition flex items-center justify-center md:justify-start gap-2"><i class="fa-solid fa-chart-line w-4 text-oro/60"></i> Statistiche Serie A</a></li>
+                    </ul>
+                </div>
+                <div class="text-center md:text-right">
+                    <h4 class="font-bold text-oro/80 mb-3 md:mb-4 text-xs md:text-sm tracking-widest uppercase">Informazioni</h4>
+                    <p class="text-white/50 text-xs leading-relaxed">
+                        Piattaforma gestionale privata riservata<br>esclusivamente ai partecipanti della lega.<br>
+                        Dati estratti in automatico da Leghe Fantacalcio.
+                    </p>
+                    <div class="mt-3 md:mt-4 flex gap-3 justify-center md:justify-end">
+                        <span id="footer-season-badge" class="bg-white/10 text-white/50 text-xs px-3 py-1 rounded-full">Stagione</span>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/10 py-3 md:py-4 text-center text-xs text-white/30 tracking-wider">
+                &copy; Lega Ronchese 2023 &mdash; Tutti i diritti riservati
+            </div>
+        </footer>
+
+        <!-- MODALI -->
+        <div id="president-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity duration-300 opacity-0" onclick="closePresidentModal(event)" role="dialog" aria-modal="true" aria-labelledby="president-modal-title">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-300" id="president-modal-content"></div>
+        </div>
+        <div id="notizia-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity duration-300 opacity-0" onclick="chiudiNotiziaModal(event)" role="dialog" aria-modal="true" aria-labelledby="notizia-modal-title">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]" id="notizia-modal-content"></div>
+        </div>
+        <div id="h2h-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity duration-300 opacity-0" onclick="closeH2hModal(event)" role="dialog" aria-modal="true" aria-labelledby="h2h-modal-title">
+            <div id="h2h-modal-content" class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-300 flex flex-col max-h-[85vh]" onclick="event.stopPropagation()"></div>
+        </div>
+        <div id="team-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity duration-300 opacity-0" onclick="closeTeamModal(event)" role="dialog" aria-modal="true" aria-labelledby="team-modal-title">
+            <div id="team-modal-content" class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-300 flex flex-col max-h-[85vh]" onclick="event.stopPropagation()"></div>
+        </div>
+
+        <!-- BACK TO TOP -->
+        <button type="button" id="back-to-top" class="back-to-top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Torna in alto">
+            <i class="fa-solid fa-arrow-up"></i>
+        </button>
+
+    </div><!-- fine #app-content -->
+
+    <!-- JS -->
+    <script src="./app.js"></script>
+    <script src="./formazioni.js"></script>
+
+    <!-- Registrazione Service Worker (PWA) -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => {
+                        reg.addEventListener('updatefound', () => {
+                            const newWorker = reg.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    if (typeof showUpdateToast === 'function') showUpdateToast(newWorker);
+                                }
+                            });
+                        });
+                    })
+                    .catch(err => console.warn('SW non registrato:', err));
+            });
+        }
+    </script>
+</body>
+</html>
